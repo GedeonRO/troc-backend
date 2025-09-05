@@ -12,8 +12,16 @@ export const signupValidation = [
 ];
 
 export const loginValidation = [
-  body('email').isEmail().withMessage('Email invalide'),
-  body('password').notEmpty().withMessage('Mot de passe requis')
+  body('email').optional().isEmail().withMessage('Email invalide'),
+  body('phone').optional().isMobilePhone('any').withMessage('Téléphone invalide'),
+  body('password').notEmpty().withMessage('Mot de passe requis'),
+  // Au moins email ou phone doit être fourni
+  body().custom((value, { req }) => {
+    if (!req.body.email && !req.body.phone) {
+      throw new Error('Email ou téléphone requis');
+    }
+    return true;
+  })
 ];
 
 // Controller d'inscription
@@ -25,7 +33,10 @@ export const signup = asyncHandler(async (req: Request, res: Response) => {
     throw new ValidationError(`Validation échouée: ${errors.array().map(e => e.msg).join(', ')}`);
   }
 
-  const { email, password,  full_name, phone } = req.body;
+  const { email, password, full_name, displayName, phone } = req.body;
+  
+  // Utiliser displayName si full_name n'est pas fourni
+  const userName = full_name || displayName;
 
  
 
@@ -34,10 +45,11 @@ export const signup = asyncHandler(async (req: Request, res: Response) => {
     email,
     password,
     phone,
+
     user_metadata: {
-      full_name,
+      full_name: userName,
     },
-    email_confirm: process.env['NODE_ENV'] === 'production' // Confirmer email en production
+    email_confirm: true,
   });
 
   if (error) {
@@ -69,17 +81,22 @@ export const login = asyncHandler(async (req: Request, res: Response) => {
     throw new ValidationError(`Validation échouée: ${errors.array().map(e => e.msg).join(', ')}`);
   }
 
-  const { email, password } = req.body;
+  const { email, phone, password } = req.body;
 
-  // Connecter l'utilisateur
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email,
-    password
-  });
+  // Connecter l'utilisateur (email ou téléphone)
+  const loginPayload: any = { password };
+  if (email) {
+    loginPayload.email = email;
+  } else if (phone) {
+    loginPayload.phone = phone;
+  }
+
+  const { data, error } = await supabase.auth.signInWithPassword(loginPayload);
+  
 
   if (error) {
-    console.warn('Login attempt failed', { email, error: error.message });
-    throw new ValidationError('Email ou mot de passe incorrect');
+    console.warn('Login attempt failed', { email, phone, error: error.message });
+    throw new ValidationError('Identifiants incorrects');
   }
 
   // Récupérer le profil complet
