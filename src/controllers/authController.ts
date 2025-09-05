@@ -19,6 +19,7 @@ export const loginValidation = [
 // Controller d'inscription
 export const signup = asyncHandler(async (req: Request, res: Response) => {
   // Vérifier les erreurs de validation
+  console.log('Signup request body:', req.body);
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     throw new ValidationError(`Validation échouée: ${errors.array().map(e => e.msg).join(', ')}`);
