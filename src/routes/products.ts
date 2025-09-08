@@ -12,7 +12,7 @@ import {
   createProductValidation,
   updateProductValidation
 } from '../controllers/productController';
-import { resourceOwnerMiddleware, optionalAuthMiddleware } from '../middleware/auth';
+import { resourceOwnerMiddleware, optionalAuthMiddleware, authMiddleware } from '../middleware/auth';
 
 const router = Router();
 
@@ -23,7 +23,7 @@ router.post('/search', optionalAuthMiddleware, searchProducts);
 router.get('/:id', optionalAuthMiddleware, getProduct);
 
 // Routes protégées
-router.post('/', createProductValidation, createProduct);
+router.post('/', authMiddleware , createProductValidation, createProduct);
 router.patch('/:id', updateProductValidation, resourceOwnerMiddleware('id', 'products'), updateProduct);
 router.delete('/:id', resourceOwnerMiddleware('id', 'products'), deleteProduct);
 
