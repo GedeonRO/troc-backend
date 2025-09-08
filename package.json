@@ -12,7 +12,6 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "db:generate-types": "supabase gen types typescript --project-id your-project-ref > src/types/supabase.ts"
-  
   },
   "keywords": [
     "troc",

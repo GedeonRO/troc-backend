@@ -15,8 +15,6 @@ import { authMiddleware } from "./middleware/auth";
 import authRoutes from "./routes/auth";
 import profileRoutes from "./routes/profiles";
 import productRoutes from "./routes/products";
-
-
 import uploadRoutes from "./routes/upload";
 
 
